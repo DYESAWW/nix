@@ -12,26 +12,15 @@ let
       cp -r $src/* $out/share/icons/Ellen-Joe/
     '';
   };
-
-  pkgs-py310 = import inputs.nixpkgs-python310 {
-    system = pkgs.stdenv.hostPlatform.system;
-  };
-
-    newPkgs = import inputs.nixpkgs-spotify {
-      system = pkgs.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-  };
-
-in
-{
+  in
+  {
   home.username = "DYESAW";
   home.homeDirectory = "/home/DYESAW";
 
   home.stateVersion = "26.05";
 
   home.packages = [
-	pkgs.spicetify-cli
-  pkgs-py310.python310
+    pkgs.spicetify-cli
   ];
 
   home.pointerCursor = {
@@ -43,7 +32,28 @@ in
     gtk.enable = true;
     hyprcursor.enable = true;
   };
- 
+
+  xdg.desktopEntries = {
+    codium = {
+      name = "VSCodium";
+      exec = "codium --disable-features=WaylandWpColorManagerV1 %F";
+      icon = "vscodium";
+      categories = [ "Development" "TextEditor" ];
+    };
+    spotify = {
+      name = "Spotify";
+      exec = "spotify --disable-features=WaylandWpColorManagerV1 %U";
+      icon = "spotify-client";
+      categories = [ "Audio" "Music" ];
+    };
+    vesktop = {
+      name = "Vesktop";
+      exec = "vesktop --disable-features=WaylandWpColorManagerV1 %U";
+      icon = "vesktop";
+      categories = [ "Network" "InstantMessaging" ];
+    };
+  };
+
   qt = {
   enable = true;
   platformTheme.name = "kvantum";
@@ -115,7 +125,7 @@ in
         enable = true;
         wayland = true;
         enabledExtensions = with spicePkgs.extensions; [
-#         betterGenres
+  #         betterGenres
           spicyLyrics 
           playNext
           fullAlbumDate
@@ -128,7 +138,6 @@ in
 
         theme = {
           name = "material-expressive";
-          #src = ./themes/Lucid;
           src = ./themes/material-expressive;
         };
       };
@@ -143,4 +152,4 @@ in
   };
 
   programs.home-manager.enable = true;
-}
+  }
