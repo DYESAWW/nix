@@ -29,6 +29,11 @@ inputs = {
   nix-monitor = {
     url = "github:antonjah/nix-monitor";
   };
+
+  helium = {
+    url = "github:AlvaroParker/helium-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 };
 
   outputs = inputs@{ self, nixpkgs, home-manager, ... }: {

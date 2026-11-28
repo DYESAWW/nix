@@ -322,17 +322,16 @@
 	vscodium
 	killall
 	inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-	temurin-bin-17
 	fetch
 	qbittorrent-enhanced
 	python3
 	python312
 	qdigidoc
 	(pkgs.thonny.overridePythonAttrs (old: {
-  postPatch = ''
-    substituteInPlace pyproject.toml \
-      --replace-fail '<0.12.0' '<0.14.0'
-  '';
+	postPatch = ''
+		substituteInPlace pyproject.toml \
+			--replace-fail '<0.12.0' '<0.14.0'
+	'';
 	}))
 	obsidian
 	dualsensectl
@@ -350,6 +349,9 @@
 # codex
 	bubblewrap
   ccache
+	openjdk
+	inputs.helium.packages.${system}.default
+	heroic
 	];
 
 	## PROGRAMS ##

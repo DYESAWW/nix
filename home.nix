@@ -1,155 +1,170 @@
 { config, pkgs, inputs, ... }:
 let
-  spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+	spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
-  ellenJoeCursor = pkgs.stdenvNoCC.mkDerivation {
-    pname = "ellen-joe-cursor";
-    version = "1.0";
-    src = ./cursors/Ellen-Joe;
-    dontBuild = true;
-    installPhase = ''
-      mkdir -p $out/share/icons/Ellen-Joe
-      cp -r $src/* $out/share/icons/Ellen-Joe/
-    '';
-  };
-  in
-  {
-  home.username = "DYESAW";
-  home.homeDirectory = "/home/DYESAW";
+	ellenJoeCursor = pkgs.stdenvNoCC.mkDerivation {
+		pname = "ellen-joe-cursor";
+		version = "1.0";
+		src = ./cursors/Ellen-Joe;
+		dontBuild = true;
+		installPhase = ''
+			mkdir -p $out/share/icons/Ellen-Joe
+			cp -r $src/* $out/share/icons/Ellen-Joe/
+		'';
+	};
+	in
+	{
+	home.username = "DYESAW";
+	home.homeDirectory = "/home/DYESAW";
 
-  home.stateVersion = "26.05";
+	home.stateVersion = "26.05";
 
-  home.packages = [
-    pkgs.spicetify-cli
-  ];
+	home.packages = [
+		pkgs.spicetify-cli
+	];
 
-  home.pointerCursor = {
-    enable = true;
-    name = "Ellen-Joe";
-    package = ellenJoeCursor;
-    size = 24;
-    x11.enable = true;
-    gtk.enable = true;
-    hyprcursor.enable = true;
-  };
+	home.pointerCursor = {
+		enable = true;
+		name = "Ellen-Joe";
+		package = ellenJoeCursor;
+		size = 24;
+		x11.enable = true;
+		gtk.enable = true;
+		hyprcursor.enable = true;
+	};
 
-  xdg.desktopEntries = {
-    codium = {
-      name = "VSCodium";
-      exec = "codium --disable-features=WaylandWpColorManagerV1 %F";
-      icon = "vscodium";
-      categories = [ "Development" "TextEditor" ];
-    };
-    spotify = {
-      name = "Spotify";
-      exec = "spotify --disable-features=WaylandWpColorManagerV1 %U";
-      icon = "spotify-client";
-      categories = [ "Audio" "Music" ];
-    };
-    vesktop = {
-      name = "Vesktop";
-      exec = "vesktop --disable-features=WaylandWpColorManagerV1 %U";
-      icon = "vesktop";
-      categories = [ "Network" "InstantMessaging" ];
-    };
-  };
+	xdg.desktopEntries = {
+		codium = {
+			name = "VSCodium";
+			exec = "codium --disable-features=WaylandWpColorManagerV1 %F";
+			icon = "vscodium";
+			categories = [ "Development" "TextEditor" ];
+		};
+		spotify = {
+			name = "Spotify";
+			exec = "spotify --disable-features=WaylandWpColorManagerV1 %U";
+			icon = "spotify-client";
+			categories = [ "Audio" "Music" ];
+		};
+		vesktop = {
+			name = "Vesktop";
+			exec = "vesktop --disable-features=WaylandWpColorManagerV1 %U";
+			icon = "vesktop";
+			categories = [ "Network" "InstantMessaging" ];
+		};
+		helium = {
+			name = "Helium";
+			exec = "helium --disable-features=WaylandWpColorManagerV1 %U";
+			icon = "helium";
+			categories = [ "Network" "WebBrowser" ];
+			mimeType = [ "text/html" "x-scheme-handler/http" "x-scheme-handler/https" ];
+		};
 
-  qt = {
-  enable = true;
-  platformTheme.name = "kvantum";
-  style.name = "kvantum";
-  };
+		heroic = {
+			name = "Heroic Games Launcher";
+			exec = "heroic --disable-features=WaylandWpColorManagerV1 %U";
+			icon = "heroic";
+			categories = [ "Game" ];
+			mimeType = [ "x-scheme-handler/heroic" ];
+		};
+	};
 
-  programs = {
-    zsh = {
-      enable = true;
+	qt = {
+		enable = true;
+		platformTheme.name = "kvantum";
+		style.name = "kvantum";
+	};
 
-      autosuggestion = {
-        enable = true;
-        strategy = [ "history" ];
-      };
-      # enableCompletion = false;
-      syntaxHighlighting.enable = true;
+	programs = {
+		zsh = {
+			enable = true;
 
-      shellAliases = {
-        ls = "lsd -a";
-        try = "nix-shell -p";
-        batt = "dualsensectl battery";
-        rebuild = "sudo nixos-rebuild switch";
-        hconf = "sudo nano /etc/nixos/home.nix";
-        sysconf = "sudo nano /etc/nixos/configuration.nix";
-        flake = "sudo nano /etc/nixos/flake.nix";
-        frebuild = "sudo nixos-rebuild switch --flake /etc/nixos#DYESAW-PC";
-        commit = "cd /etc/nixos && sudo git add -A && sudo git commit -m 'generic commit' && sudo git push -u origin main";
-        update = "sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos#DYESAW-PC";
-      };
+			autosuggestion = {
+				enable = true;
+				strategy = [ "history" ];
+			};
+			# enableCompletion = false;
+			syntaxHighlighting.enable = true;
 
-      initContent = ''
-        source ${config.home.homeDirectory}/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
-        ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
-      '';
+			shellAliases = {
+				ls = "lsd -a";
+				try = "nix-shell -p";
+				batt = "dualsensectl battery";
+				rebuild = "sudo nixos-rebuild switch";
+				hconf = "sudo nano /etc/nixos/home.nix";
+				sysconf = "sudo nano /etc/nixos/configuration.nix";
+				flake = "sudo nano /etc/nixos/flake.nix";
+				frebuild = "sudo nixos-rebuild switch --flake /etc/nixos#DYESAW-PC";
+				commit = "cd /etc/nixos && sudo git add -A && sudo git commit -m 'generic commit' && sudo git push -u origin main";
+				update = "sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch --flake /etc/nixos#DYESAW-PC";
+			};
 
-      oh-my-zsh = {
-        enable = true;
-        plugins = [ "git" ];
-      };
+			initContent = ''
+				source ${config.home.homeDirectory}/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
+				ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+			'';
 
-        #plugins = [
-        #  {
-        #    name = "zsh-autocomplete";
-        #    src = pkgs.fetchFromGitHub {
-        #    owner = "marlonrichert";
-        #    repo = "zsh-autocomplete";
-        #    rev = "23.07.13";
-        #    sha256 = "sha256-/6V6IHwB5p0GT1u5SAiUa20LjFDSrMo731jFBq/bnpw=";
-        #    };
-        #  }
-        #];
-      };
+			oh-my-zsh = {
+				enable = true;
+				plugins = [ "git" ];
+			};
 
-      atuin = {
-        enable = true;
-        enableZshIntegration = true;
-      };
+				#plugins = [
+				#  {
+				#    name = "zsh-autocomplete";
+				#    src = pkgs.fetchFromGitHub {
+				#    owner = "marlonrichert";
+				#    repo = "zsh-autocomplete";
+				#    rev = "23.07.13";
+				#    sha256 = "sha256-/6V6IHwB5p0GT1u5SAiUa20LjFDSrMo731jFBq/bnpw=";
+				#    };
+				#  }
+				#];
+			};
 
-      oh-my-posh = {
-        enable = true;
-        useTheme = "catppuccin_mocha";
-      };
+		atuin = {
+			enable = true;
+			enableZshIntegration = true;
+		};
 
-      git = {
-        enable = true;
-      };
+		oh-my-posh = {
+			enable = true;
+			useTheme = "catppuccin_mocha";
+		};
 
-      spicetify = {
-        enable = true;
-        wayland = true;
-        enabledExtensions = with spicePkgs.extensions; [
-  #         betterGenres
-          spicyLyrics 
-          playNext
-          fullAlbumDate
-          hidePodcasts
-          shuffle
-          beautifulLyrics
-          copyToClipboard
-          volumePercentage
-        ];
+		git = {
+			enable = true;
+		};
 
-        theme = {
-          name = "material-expressive";
-          src = ./themes/material-expressive;
-        };
-      };
-  };
+		spicetify = {
+			enable = true;
+			wayland = true;
+			enabledExtensions = with spicePkgs.extensions; [
+#         betterGenres
+				spicyLyrics 
+				playNext
+				fullAlbumDate
+				hidePodcasts
+				shuffle
+				beautifulLyrics
+				copyToClipboard
+				volumePercentage
+			];
 
-  home.file = {
+			theme = {
+				name = "material-expressive";
+				src = ./themes/material-expressive;
+			};
+		};
+	};
 
-  };
+	home.file = {
 
-  home.sessionVariables = {
+	};
 
-  };
+	home.sessionVariables = {
 
-  programs.home-manager.enable = true;
-  }
+	};
+
+	programs.home-manager.enable = true;
+	}
