@@ -352,6 +352,8 @@
 	openjdk
 	inputs.helium.packages.${system}.default
 	heroic
+	easyeffects
+	zed-editor
 	];
 
 	## PROGRAMS ##
