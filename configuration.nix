@@ -129,7 +129,6 @@
 	services.upower.enable = true;
 	services.openssh.enable = true;
 	services.tailscale.enable = true;
-	services.nordvpn.enable = true;
 	networking.firewall.enable = false;
 
 	networking.networkmanager.plugins = with pkgs; [
@@ -250,7 +249,9 @@
 	nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 7d"; };
 
 	environment.etc."xdg/menus/applications.menu".source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
+	environment.pathsToLink = [ "/share/xdg-desktop-portal" "/share/applications" ];
 	documentation.doc.enable = false;
+  home-manager.backupFileExtension = "bak";
 
   programs.nix-ld.enable = true;
   programs.nix-ld.libraries = with pkgs; [ zlib openssl libffi ];
@@ -276,7 +277,7 @@
 	eartag
 	#audacity
 	vlc
-	p7zip
+	_7zz-rar
 	ffmpeg
 	libreoffice-qt
 	kdePackages.dolphin
@@ -284,7 +285,6 @@
 	kdePackages.baloo
 	kdePackages.ark
 	kdePackages.okular
-	rar
 	kdePackages.kio-admin
 	kdePackages.kio
 	kdePackages.kio-fuse
@@ -350,10 +350,11 @@
 	bubblewrap
   ccache
 	openjdk
-	inputs.helium.packages.${system}.default
+	inputs.helium.packages.${stdenv.hostPlatform.system}.default
 	heroic
 	easyeffects
-	zed-editor
+	inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
+  lmstudio
 	];
 
 	## PROGRAMS ##
@@ -406,9 +407,9 @@
 		};
 
 		appimage = {
-     enable = true;
-     binfmt = true;
-   };
+			enable = true;
+			binfmt = true;
+		};
 	};
 	
 	services.lact.enable = true;
@@ -430,9 +431,9 @@
 			OLLAMA_KV_CACHE_TYPE = "q8_0";
 		};
 	};
+	services.gvfs.enable = true;
 
 	environment.sessionVariables.XDG_DATA_DIRS = [ "/var/lib/flatpak/exports/share" ];
-	#services.gnome.gnome-keyring.enable = true;
 	services.flatpak.enable = true;  
 	security.polkit.enable = true;
 	security.wrappers.pkexec.enable = pkgs.lib.mkForce true;
