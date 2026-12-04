@@ -385,12 +385,7 @@
 	## SECRETS / KEYRING ##
 	services.gnome.gnome-keyring.enable = true; # also hooks the "login" PAM service
 	security.pam.services.greetd.enableGnomeKeyring = true; # unlock the keyring at greeter login
-	# gcr-ssh-agent is switched on together with the keyring. It reads keys from ~/.ssh
-	# without touching the files; outside GNOME the socket has to be pointed at explicitly.
-	environment.variables.SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/gcr/ssh";
-	environment.etc."environment.d/60-gcr-ssh-agent.conf".text = ''
-		SSH_AUTH_SOCK=''${XDG_RUNTIME_DIR}/gcr/ssh
-	'';
+	services.gnome.gcr-ssh-agent.enable = false;
 
 	## PROGRAMS ##
 	programs = {
@@ -461,6 +456,7 @@
 			enable = true;
 			binfmt = true;
 		};
+		ssh.startAgent = true;
 	};
 	
 	services.lact.enable = true;
