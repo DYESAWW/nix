@@ -27,6 +27,11 @@
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 
+		catppuccin = {
+			url = "github:catppuccin/nix";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+
 		nix-monitor = {
 			url = "github:antonjah/nix-monitor";
 		};
@@ -50,6 +55,7 @@
 				./configuration.nix
 				inputs.sops-nix.nixosModules.sops
 				inputs.aagl.nixosModules.default
+				inputs.catppuccin.nixosModules.catppuccin
 				home-manager.nixosModules.home-manager
 				{
 					nix.settings = inputs.aagl.nixConfig;
@@ -63,6 +69,7 @@
 						imports = [
 							inputs.spicetify-nix.homeManagerModules.spicetify
 							inputs.nix-monitor.homeManagerModules.default
+							inputs.catppuccin.homeModules.catppuccin
 							./home.nix
 						];
 						programs.nix-monitor = {

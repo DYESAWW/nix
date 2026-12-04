@@ -5,6 +5,16 @@
 			./hardware-configuration.nix
 		];
 
+	## THEMING ##
+	catppuccin = {
+		enable = true;
+		autoEnable = false; # opt in per port, so custom spicetify theme / cursor are left alone
+		flavor = "mocha";
+		accent = "mauve";
+		limine.enable = true;
+		tty.enable = true;
+	};
+
 	## BOOTLOADER ##
 	boot = {
 		loader = {
@@ -16,16 +26,6 @@
 						protocol: efi
 						path: uuid(83028296-8054-469f-a2ab-36fa299c0c00):/EFI/Microsoft/Boot/bootmgfw.efi
 				'';
-				style = {
-					graphicalTerminal = {
-						palette = "1e1e2e;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4";
-						brightPalette = "585b70;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4";
-						background = "1e1e2e";
-						foreground = "cdd6f4";
-						brightBackground = "585b70";
-						brightForeground = "cdd6f4";
-					};
-				};
 			};
 
 			efi.canTouchEfiVariables = true;
@@ -50,18 +50,19 @@
 	## DISK MOUNTS ##
 	services.fstrim.enable = true;
 	zramSwap.enable = true;
+	# keeps the ntfs-3g userspace tools (ntfsfix etc.) around; the mounts below use the kernel ntfs3 driver
 	boot.supportedFilesystems = [ "ntfs" ];
 
 	fileSystems."/mnt/1" =
 		{ device = "/dev/disk/by-uuid/C6E62E01E62DF1FB";
-			fsType = "ntfs-3g"; 
-			options = [ "rw" "uid=1000" "nofail"];
+			fsType = "ntfs3";
+			options = [ "rw" "uid=1000" "gid=100" "windows_names" "nofail" ];
 		};
 
 	fileSystems."/mnt/2" =
 		{ device = "/dev/disk/by-uuid/2A683C46683C1355";
-			fsType = "ntfs-3g"; 
-			options = [ "rw" "uid=1000" "nofail"];
+			fsType = "ntfs3";
+			options = [ "rw" "uid=1000" "gid=100" "windows_names" "nofail" ];
 		};
 
 	## GRAPHICS ##
@@ -79,6 +80,8 @@
 	environment.sessionVariables = {
 		PROTON_FSR4_UPGRADE = "1";
 		ENABLE_LAYER_MESA_ANTI_LAG = "1";
+		HSA_OVERRIDE_GFX_VERSION = "12.0.0";
+		ROCR_VISIBLE_DEVICES = "0";
 	};
 
 	boot.kernelParams = [ "amdgpu.vm_update_mode=3" "usbcore.autosuspend=-1" ];
@@ -92,10 +95,6 @@
 		"L+ /opt/rocm - - - - ${rocmEnv}"
 	];
 
-	environment.sessionVariables = {
-		HSA_OVERRIDE_GFX_VERSION = "12.0.0";
-		ROCR_VISIBLE_DEVICES = "0";
-	};
 	hardware.amdgpu.opencl.enable = true;
 	programs.gpu-screen-recorder.enable = true;
 
@@ -110,7 +109,6 @@
 			'';
 		});
 	});
-	powerManagement.cpuFreqGovernor = "performance";
 
 	boot.extraModprobeConfig = ''
 	options v4l2loopback devices=1 video_nr=10 card_label="VirtualCam" exclusive_caps=1
@@ -127,9 +125,24 @@
 	hardware.bluetooth.enable = true;
 	services.power-profiles-daemon.enable = true;
 	services.upower.enable = true;
-	services.openssh.enable = true;
-	services.tailscale.enable = true;
-	networking.firewall.enable = false;
+	# NOTE: with password login off, make sure ~/.ssh/authorized_keys (or
+	# users.users.DYESAW.openssh.authorizedKeys.keys) is set before relying on SSH
+	services.openssh = {
+		enable = true;
+		settings = {
+			PasswordAuthentication = false;
+			KbdInteractiveAuthentication = false;
+		};
+	};
+	services.tailscale = {
+		enable = true;
+		openFirewall = true;
+	};
+	networking.firewall = {
+		enable = true;
+		trustedInterfaces = [ "tailscale0" ];
+		# allowedTCPPorts = [ 25565 ]; # uncomment if a Minecraft server must be reachable outside Tailscale
+	};
 
 	networking.networkmanager.plugins = with pkgs; [
 		networkmanager-openvpn
@@ -213,6 +226,7 @@
 		noto-fonts-color-emoji
 		nerd-fonts.fira-code
 		nerd-fonts.inconsolata-go
+		nerd-fonts.symbols-only
 		rubik
 		corefonts
 		(pkgs.google-fonts.override { fonts = [ "HostGrotesk" ]; })
@@ -245,16 +259,24 @@
 		cudaSupport = false;
 	};
 
-	nix.settings.auto-optimise-store = true;
-	nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 7d"; };
+	nix.optimise.automatic = true;
+
+	programs.nh = {
+		enable = true;
+		flake = "/home/DYESAW/.config/nixos";
+		clean = {
+			enable = true;
+			extraArgs = "--keep-since 7d --keep 5";
+		};
+	};
 
 	environment.etc."xdg/menus/applications.menu".source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
 	environment.pathsToLink = [ "/share/xdg-desktop-portal" "/share/applications" ];
 	documentation.doc.enable = false;
-  home-manager.backupFileExtension = "bak";
+	home-manager.backupFileExtension = "bak";
 
-  programs.nix-ld.enable = true;
-  programs.nix-ld.libraries = with pkgs; [ zlib openssl libffi ];
+	programs.nix-ld.enable = true;
+	programs.nix-ld.libraries = with pkgs; [ zlib openssl libffi ];
 
 	## PACKAGES ##
 	environment.systemPackages = with pkgs; [
@@ -267,12 +289,9 @@
 	fuse
 	bluez-tools
 	sbctl
-	protonup-qt
-	protontricks
 	wine64
 	yt-dlp
 	pwvucontrol
-	kitty
 	firefox
 	eartag
 	#audacity
@@ -305,7 +324,6 @@
 	playerctl
 	rocmPackages.rocminfo
 	rocmPackages.rocm-smi
-	gamescope
 	adwsteamgtk
 	steam-run
 	osu-lazer-bin
@@ -338,24 +356,41 @@
 	proton-authenticator
 	nodejs
 	eduvpn-client
-	opencode
 	mangohud
 	grimblast
 	amdgpu_top
-	wayscriber
 	grim
 	slurp
 	wl-clipboard
 # codex
 	bubblewrap
-  ccache
+	ccache
 	openjdk
 	inputs.helium.packages.${stdenv.hostPlatform.system}.default
 	heroic
 	easyeffects
 	inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
-  lmstudio
+	lmstudio
 	];
+
+	## AUDIO ##
+	security.rtkit.enable = true;
+	services.pipewire = {
+		enable = true;
+		alsa.enable = true;
+		alsa.support32Bit = true;
+		pulse.enable = true;
+	};
+
+	## SECRETS / KEYRING ##
+	services.gnome.gnome-keyring.enable = true; # also hooks the "login" PAM service
+	security.pam.services.greetd.enableGnomeKeyring = true; # unlock the keyring at greeter login
+	# gcr-ssh-agent is switched on together with the keyring. It reads keys from ~/.ssh
+	# without touching the files; outside GNOME the socket has to be pointed at explicitly.
+	environment.variables.SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/gcr/ssh";
+	environment.etc."environment.d/60-gcr-ssh-agent.conf".text = ''
+		SSH_AUTH_SOCK=''${XDG_RUNTIME_DIR}/gcr/ssh
+	'';
 
 	## PROGRAMS ##
 	programs = {
@@ -375,6 +410,22 @@
 
 		steam = {
 			enable = true;
+			extraCompatPackages = [
+				pkgs.proton-ge-bin
+				pkgs.proton-cachyos-bin
+			];
+			gamescopeSession.enable = true;
+			protontricks.enable = true;
+		};
+
+		gamescope = {
+			enable = true;
+			capSysNice = true;
+		};
+
+		localsend = {
+			enable = true;
+			openFirewall = true;
 		};
 
 		gamemode = {
@@ -433,7 +484,6 @@
 	};
 	services.gvfs.enable = true;
 
-	environment.sessionVariables.XDG_DATA_DIRS = [ "/var/lib/flatpak/exports/share" ];
 	services.flatpak.enable = true;  
 	security.polkit.enable = true;
 	security.wrappers.pkexec.enable = pkgs.lib.mkForce true;

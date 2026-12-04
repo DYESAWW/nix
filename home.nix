@@ -92,6 +92,17 @@ let
 		style.name = "kvantum";
 	};
 
+	catppuccin = {
+		enable = true;
+		autoEnable = false; # opt in per port: the custom spicetify theme and Ellen-Joe cursor stay untouched
+		flavor = "mocha";
+		accent = "mauve";
+		kitty.enable = true;
+		zsh-syntax-highlighting.enable = true;
+		atuin.enable = true;
+		kvantum.enable = true; # overwrites ~/.config/Kvantum/kvantum.kvconfig (old one is kept as .bak)
+	};
+
 	programs = {
 		zsh = {
 			enable = true;
@@ -115,7 +126,6 @@ let
 			};
 
 			initContent = ''
-				source ${config.home.homeDirectory}/.zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh
 				ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 				try() {
 					nix-shell -p "$1" --run "$*"
@@ -139,6 +149,49 @@ let
 				#  }
 				#];
 			};
+
+		kitty = {
+			enable = true;
+			# colors come from catppuccin.kitty (Catppuccin-Mocha theme file), everything else is below
+			shellIntegration.mode = "no-cursor"; # HM adds "no-rc" and sources the zsh integration itself
+
+			settings = {
+				# Fonts: InconsolataGo (Bold for every style)
+				font_family = "family='InconsolataGo Nerd Font Mono' style=Bold";
+				bold_font = "family='InconsolataGo Nerd Font Mono' style=Bold";
+				italic_font = "family='InconsolataGo Nerd Font Mono' style=Bold";
+				bold_italic_font = "family='InconsolataGo Nerd Font Mono' style=Bold";
+				font_size = 12;
+				# Nerd Font icons are rendered from the dedicated Symbols font so they get their own (larger) size
+				symbol_map = "U+E000-U+E00A,U+ea60-U+ebeb,U+e0a0-U+e0c8,U+e0ca,U+e0cc-U+e0d7,U+e200-U+e2a9,U+e300-U+e3e3,U+e5fa-U+e6b1,U+e700-U+e7c5,U+ed00-U+efc1,U+f000-U+f2ff,U+f300-U+f372,U+f400-U+f533,U+f0001-U+f1af0 Symbols Nerd Font Mono";
+
+				# Cursor
+				cursor_shape = "block";
+				cursor_shape_unfocused = "unchanged";
+				cursor_trail = 1;
+				cursor_trail_decay = "0.3 1";
+				cursor_trail_start_threshold = 2;
+
+				# Window
+				remember_window_size = true;
+				linux_display_server = "wayland";
+				wayland_titlebar_color = "system";
+				macos_titlebar_color = "system";
+				background_opacity = "0.8";
+				background_blur = 1;
+				confirm_os_window_close = 0;
+
+				# Tab bar
+				tab_bar_min_tabs = 1;
+				tab_bar_edge = "bottom";
+				tab_bar_style = "powerline";
+				tab_powerline_style = "slanted";
+				tab_title_template = "{title}{' :{}:'.format(num_windows) if num_windows > 1 else ''}";
+
+				# Behaviour
+				copy_on_select = true;
+			};
+		};
 
 		atuin = {
 			enable = true;
