@@ -2,6 +2,16 @@
 let
 	spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
+	spotifyNew = pkgs.spotify.overrideAttrs (old: rec {
+		version = "1.3.12.2781.g1dd5c2566d12";
+		rev = "104";
+		src = pkgs.fetchurl {
+			name = "spotify-${version}-${rev}.snap";
+			url = "https://api.snapcraft.io/api/v1/snaps/download/pOBIoZ2LrCB3rDohMxoYGnbN14EHOgD7_${rev}.snap";
+			hash = "sha512-THGAMWfDStuKJTNPWJv5Tum66BARFoQXDBXmPNY8qJZ1z98b/V3esWB4okgZOb50SuT2sMiWVq4hrifZg8aWsA==";
+		};
+	});
+
 	ellenJoeCursor = pkgs.stdenvNoCC.mkDerivation {
 		pname = "ellen-joe-cursor";
 		version = "1.0";
@@ -100,7 +110,6 @@ let
 		kitty.enable = true;
 		zsh-syntax-highlighting.enable = true;
 		atuin.enable = true;
-		kvantum.enable = true; # overwrites ~/.config/Kvantum/kvantum.kvconfig (old one is kept as .bak)
 	};
 
 	programs = {
@@ -209,6 +218,7 @@ let
 
 		spicetify = {
 			enable = true;
+			spotifyPackage = spotifyNew;
 			wayland = true;
 			enabledExtensions = with spicePkgs.extensions; [
 #         betterGenres

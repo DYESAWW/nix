@@ -11,6 +11,7 @@
 		autoEnable = false; # opt in per port, so custom spicetify theme / cursor are left alone
 		flavor = "mocha";
 		accent = "mauve";
+
 		limine.enable = true;
 		tty.enable = true;
 	};
@@ -100,21 +101,10 @@
 
 	## KERNEL ##
 # boot.kernelPackages = pkgs.linuxPackages_latest;
-# boot.kernelPackages = pkgs.linuxPackages_zen;
 
-	boot.kernelPackages = pkgs.linuxPackages_zen.extend (final: prev: {
-		v4l2loopback = prev.v4l2loopback.overrideAttrs (old: {
-			postInstall = (old.postInstall or "") + ''
-				rm -f $out/lib/modules/*/modules.*
-			'';
-		});
-	});
+	boot.kernelPackages = pkgs.linuxPackages_zen;
 
-	boot.extraModprobeConfig = ''
-	options v4l2loopback devices=1 video_nr=10 card_label="VirtualCam" exclusive_caps=1
-	options cfg80211 ieee80211_regdom=EE
-	options rtw89_core disable_ps_mode=Y
-'';
+	boot.extraModprobeConfig = ''options v4l2loopback devices=1 video_nr=10 card_label="VirtualCam" exclusive_caps=1'';
 	boot.kernelModules = [ "v4l2loopback" ];
 
 ## NETWORKING ##
@@ -312,7 +302,6 @@
 	kdePackages.gwenview
 	kdePackages.qtsvg
 	kdePackages.qtstyleplugin-kvantum
-	pkgs.qt6Packages.qtstyleplugin-kvantum
 	libsForQt5.qtstyleplugin-kvantum
 	libsForQt5.qt5ct
 	kdePackages.qt6ct

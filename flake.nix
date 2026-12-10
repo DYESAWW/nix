@@ -1,6 +1,6 @@
 {
 	inputs = {
-		nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+		nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 		
 		spicetify-nix = {
 			url = "github:Gerg-L/spicetify-nix";
