@@ -318,11 +318,12 @@
 	osu-lazer-bin
 	copyq
 	ayugram-desktop
-	vesktop
-	(discord.override {
+	vesktopnixos
+	discord
+#	(discord.override {
 #   withOpenASAR = true;
-		withVencord = true;
-	})
+#		withVencord = true;
+#	})
 	libnotify
 	prismlauncher
 	fastfetch
