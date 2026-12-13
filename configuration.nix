@@ -339,7 +339,7 @@
 	osu-lazer-bin
 	copyq
 	ayugram-desktop
-	vesktopnixos
+	vesktop
 	discord
 #	(discord.override {
 #   withOpenASAR = true;
