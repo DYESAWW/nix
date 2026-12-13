@@ -39,10 +39,30 @@
 		compositor = {
 			name = "hyprland";
 			customConfig = ''
+				-- built-in defaults
+				hl.env("DMS_RUN_GREETER", "1")
+				hl.config({
+					cursor = { no_hardware_cursors = 1},
+					render = { cm_sdr_eotf = 1, cm_auto_hdr = 1 },
+					misc = {
+						disable_hyprland_logo = true,
+					},
+				})
+
+				-- cursor
 				hl.env("XCURSOR_SIZE", "24")
 				hl.env("XCURSOR_THEME", "Ellen-Joe")
-				hl.env("HYPRCURSOR_SIZE", "24")
-				hl.env("HYPRCURSOR_THEME", "Ellen-Joe")
+
+				-- monitors (assumes the Acer is on the right)
+				hl.monitor({
+					output = "DP-1",
+					mode = "2560x1440@279.96Hz",
+					position = "1920x0",
+					scale = 1,
+					bitdepth = 10,
+					vrr = 2,
+					cm = "srgb",
+				})
 			'';
 		};
 		configHome = "/home/DYESAW";
@@ -270,6 +290,7 @@
 
 	## PACKAGES ##
 	environment.systemPackages = with pkgs; [
+	(pkgs.callPackage ./ellen-joe-cursor.nix { })
 	gcc
 	file
 	stow
