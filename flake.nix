@@ -7,11 +7,6 @@
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
 
-		zen-browser = {
-			url = "github:0xc000022070/zen-browser-flake";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
-
 		home-manager = {
 			url = "github:nix-community/home-manager";
 			inputs.nixpkgs.follows = "nixpkgs";
@@ -44,6 +39,10 @@
 		serein = {
 			url = "github:ViceVerse-cz/Serein";
 			inputs.nixpkgs.follows = "nixpkgs";
+		};
+
+		PengVIn = {
+			url = "git+https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git";
 		};
 	};
 

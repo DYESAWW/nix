@@ -44,7 +44,7 @@ let
 			};
 			spotify = {
 				name = "Spotify";
-				exec = "spotify --disable-features=WaylandWpColorManagerV1 %U";
+				exec = "spotify --enable-features=UseOzonePlatform --ozone-platform=wayland --disable-features=WaylandWpColorManagerV1 %U";
 				icon = "spotify-client";
 				categories = [ "Audio" "Music" ];
 			};
@@ -213,14 +213,11 @@ let
 			wayland = true;
 			enabledExtensions = with spicePkgs.extensions; [
 #         betterGenres
-				spicyLyrics 
+				spicyLyrics
 				playNext
 				fullAlbumDate
 				hidePodcasts
 				shuffle
-				beautifulLyrics
-				copyToClipboard
-				volumePercentage
 			];
 
 			theme = {

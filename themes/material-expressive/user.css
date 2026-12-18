@@ -1171,7 +1171,7 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   .main-card-PlayButtonContainer button,
   .main-heroCard-PlayButtonContainer button,
   .view-homeShortcutsGrid-PlayButtonContainer button,
-  button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]),
+  button[data-encore-id="buttonPrimary"][data-me3-iconbtn],
   button.main-playButton-PlayButton,
   button.view-homeShortcutsGrid-playButton
 ):not(.main-trackList-trackListRow *, .Root__now-playing-bar *) {
@@ -1214,7 +1214,7 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   .main-card-PlayButtonContainer button,
   .main-heroCard-PlayButtonContainer button,
   .view-homeShortcutsGrid-PlayButtonContainer button,
-  button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]),
+  button[data-encore-id="buttonPrimary"][data-me3-iconbtn],
   button.main-playButton-PlayButton,
   button.view-homeShortcutsGrid-playButton
 ):not(.main-trackList-trackListRow *, .Root__now-playing-bar *) > * {
@@ -1252,7 +1252,7 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   .main-card-PlayButtonContainer button,
   .main-heroCard-PlayButtonContainer button,
   .view-homeShortcutsGrid-PlayButtonContainer button,
-  button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])
+  button[data-encore-id="buttonPrimary"][data-me3-iconbtn]
 ):not(.main-trackList-trackListRow *, .Root__now-playing-bar *):is(:hover, :focus-visible) {
   background: var(--me3-lavender) !important;
   scale: 1.06;
@@ -1266,7 +1266,7 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   .main-card-PlayButtonContainer button,
   .main-heroCard-PlayButtonContainer button,
   .view-homeShortcutsGrid-PlayButtonContainer button,
-  button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])
+  button[data-encore-id="buttonPrimary"][data-me3-iconbtn]
 ):not(.main-trackList-trackListRow *, .Root__now-playing-bar *):active {
   scale: 0.94;
 }
@@ -1279,7 +1279,7 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   .main-card-PlayButtonContainer button,
   .main-heroCard-PlayButtonContainer button,
   .view-homeShortcutsGrid-PlayButtonContainer button,
-  button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]),
+  button[data-encore-id="buttonPrimary"][data-me3-iconbtn],
   button.main-playButton-PlayButton,
   button.view-homeShortcutsGrid-playButton
 ):not(.main-trackList-trackListRow *, .Root__now-playing-bar *)::before {
@@ -1292,10 +1292,14 @@ html.me3-seek-ready .playback-bar .playback-progressbar > :not(.me3-seek) {
   text-align: center;
 }
 
-/* The sticky page control exposes only this Encore icon-only primary shape.
+/* [data-me3-iconbtn] is written by theme.js on Encore icon-only primary buttons
+   (it replaces a :has(> [class*="button-icon-only"]) match that was repeated
+   in every rule of this section). Same specificity as before.
+
+   The sticky page control exposes only this Encore icon-only primary shape.
    It may not retain a Play aria-label after the header collapses, so supply
    the glyph directly instead of depending on that label. */
-button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::before {
+button[data-encore-id="buttonPrimary"][data-me3-iconbtn]::before {
   font-family: "Material Symbols Rounded", sans-serif !important;
   font-weight: 400;
   font-style: normal;
@@ -1310,7 +1314,7 @@ button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::bef
   [data-testid="action-bar"],
   [data-testid="action-bar-row"],
   section[data-testid$="-page"]
-) button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]) {
+) button[data-encore-id="buttonPrimary"][data-me3-iconbtn] {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1337,7 +1341,7 @@ button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::bef
   [data-testid="action-bar"],
   [data-testid="action-bar-row"],
   section[data-testid$="-page"]
-) button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]) > * {
+) button[data-encore-id="buttonPrimary"][data-me3-iconbtn] > * {
   display: none !important;
 }
 
@@ -1346,7 +1350,7 @@ button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::bef
   [data-testid="action-bar"],
   [data-testid="action-bar-row"],
   section[data-testid$="-page"]
-) button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::before {
+) button[data-encore-id="buttonPrimary"][data-me3-iconbtn]::before {
   content: "play_arrow" !important;
   display: block !important;
   width: 1em;
@@ -1366,7 +1370,7 @@ button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::bef
   [data-testid="action-bar"],
   [data-testid="action-bar-row"],
   section[data-testid$="-page"]
-) button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]):is(:hover, :focus-visible) {
+) button[data-encore-id="buttonPrimary"][data-me3-iconbtn]:is(:hover, :focus-visible) {
   background: var(--me3-lavender) !important;
   scale: 1.06;
 }
@@ -1376,7 +1380,7 @@ button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i])::bef
   [data-testid="action-bar"],
   [data-testid="action-bar-row"],
   section[data-testid$="-page"]
-) button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]):active {
+) button[data-encore-id="buttonPrimary"][data-me3-iconbtn]:active {
   scale: .94;
 }
 

@@ -8,6 +8,7 @@
    3. Carousel surfaces    data-me3-shelf on blocks that hold one heading + cards
    4. Play on artwork      one floating overlay over the hovered row's artwork
    5. Player controls      data-me3-ctl by position, data-me3-state for shuffle / repeat
+   6. Icon play buttons    data-me3-iconbtn on Encore icon-only primary buttons (replaces :has() in user.css)
 
    Performance: the old version watched the WHOLE document and measured layout
    every 200 ms, which fought with the virtualised sidebar list while it
@@ -75,14 +76,67 @@
     ["main-shelf-shelf", 'section[data-testid="component-shelf"], section.Shelf'],
   ];
 
-  function applySpotify13Aliases(scope = doc) {
+  // withAncestors: a node added later can complete a :has() match on an element
+  // that already exists above it (a grid that just got its first row, a row that
+  // just got its cells), so the nearest matching ancestor is aliased as well.
+  // This is what lets a pass alias only the nodes that changed instead of
+  // re-running every selector over the whole main view.
+  function applySpotify13Aliases(scope = doc, withAncestors = false) {
     if (!scope || !scope.querySelectorAll) return;
+    const parent = withAncestors && scope.nodeType === 1 ? scope.parentElement : null;
     SPOTIFY_13_ALIASES.forEach(([className, selector]) => {
       const matches = scope.nodeType === 1 && scope.matches(selector) ? [scope] : [];
       scope.querySelectorAll(selector).forEach((el) => matches.push(el));
-      matches.forEach((el) => el.classList.add(className));
+      const ancestor = parent && parent.closest(selector);
+      if (ancestor) matches.push(ancestor);
+      matches.forEach((el) => {
+        if (!el.classList.contains(className)) el.classList.add(className);
+      });
     });
   }
+
+  /* Encore's icon-only primary buttons (sticky page play button, card play
+     buttons) used to be matched in user.css with
+     button[data-encore-id="buttonPrimary"]:has(> [class*="button-icon-only" i]),
+     repeated in a dozen rules. They are found once here instead and carry
+     data-me3-iconbtn. A data attribute is used rather than a class because
+     React rewrites className on re-render but leaves attributes it did not
+     render alone. */
+  const ICON_PRIMARY_BTN = 'button[data-encore-id="buttonPrimary"]';
+
+  function tagIconPrimaryButton(btn) {
+    let iconOnly = false;
+    for (const child of btn.children) {
+      if (/button-icon-only/i.test(child.getAttribute("class") || "")) {
+        iconOnly = true;
+        break;
+      }
+    }
+    if (iconOnly === btn.hasAttribute("data-me3-iconbtn")) return;
+    if (iconOnly) btn.setAttribute("data-me3-iconbtn", "");
+    else btn.removeAttribute("data-me3-iconbtn");
+  }
+
+  function tagIconPrimary(scope) {
+    if (!scope || scope.nodeType !== 1) return;
+    const buttons = elementsMatching(scope, ICON_PRIMARY_BTN);
+    // children may have been added to a button that already existed
+    const owner = scope.closest(ICON_PRIMARY_BTN);
+    if (owner && !buttons.includes(owner)) buttons.push(owner);
+    buttons.forEach(tagIconPrimaryButton);
+  }
+
+  // Safety net for areas this script does not observe (the sidebars): a
+  // button is tagged the first time the pointer reaches it.
+  doc.addEventListener(
+    "pointerover",
+    (e) => {
+      const t = e.target;
+      const btn = t && t.closest ? t.closest(ICON_PRIMARY_BTN) : null;
+      if (btn) tagIconPrimaryButton(btn);
+    },
+    { capture: true, passive: true }
+  );
 
   function applySpotify13RootAliases() {
     const roots = [
@@ -148,7 +202,7 @@
      1. WAVY SEEK BAR
      ------------------------------------------------------------------ */
   const SEEK_HOST = '.playback-bar .playback-progressbar, [data-testid="playback-progressbar"]';
-  const SEEK_UPDATE_MS = 100;
+  const SEEK_UPDATE_MS = 250;
   const seek = {
     host: null,
     root: null,
@@ -159,6 +213,10 @@
     holdValue: 0,
     timer: 0,
     frame: 0,
+    lastFraction: -1,
+    lastPaintAt: 0,
+    width: 0,
+    resizeObserver: null,
   };
 
   function detectPlaying() {
@@ -196,11 +254,32 @@
   function paintSeek() {
     const el = seek.root;
     if (!el || !el.isConnected) return;
+    seek.lastPaintAt = performance.now();
     const f = currentFraction();
-    el.style.setProperty("--p", f.toFixed(4));
+    // --p feeds three calc() positions, so every write costs a style recalc
+    // plus layout. Skip writes that would move the bar by less than a pixel.
+    const movedPx = (seek.width || 600) * Math.abs(f - seek.lastFraction);
+    if (seek.lastFraction < 0 || movedPx >= 1) {
+      seek.lastFraction = f;
+      el.style.setProperty("--p", f.toFixed(4));
+    }
     setData(el, "playing", seek.playing ? "true" : "false");
     setData(el, "dragging", seek.dragging ? "true" : "false");
     setData(el, "end", f > 0.985 ? "true" : "false");
+  }
+
+  // The bar's width is only needed to tell a sub-pixel move from a real one;
+  // a ResizeObserver keeps it cached so no layout is read while playing.
+  function watchSeekWidth(host) {
+    if (typeof ResizeObserver !== "function") return;
+    if (!seek.resizeObserver) {
+      seek.resizeObserver = new ResizeObserver((entries) => {
+        const box = entries[entries.length - 1].contentRect;
+        if (box.width) seek.width = box.width;
+      });
+    }
+    seek.resizeObserver.disconnect();
+    seek.resizeObserver.observe(host);
   }
 
   function seekLoop() {
@@ -274,6 +353,8 @@
       host.appendChild(el);
     }
     seek.root = el;
+    seek.lastFraction = -1; // a fresh element has no --p yet
+    watchSeekWidth(host);
 
     if (!host.__me3Bound) {
       host.__me3Bound = true;
@@ -668,25 +749,45 @@
      ------------------------------------------------------------------ */
   const pendingMainScopes = new Set();
   function queueMainScope(node) {
-    const scope = node && node.nodeType === 1 ? node : null;
-    if (!scope) return;
-    for (const queued of pendingMainScopes) {
-      if (!queued.isConnected) pendingMainScopes.delete(queued);
-      else if (queued.contains(scope)) return;
-      else if (scope.contains(queued)) pendingMainScopes.delete(queued);
-    }
-    pendingMainScopes.add(scope);
+    if (node && node.nodeType === 1) pendingMainScopes.add(node);
   }
 
-  const mainPass = debounce(() => {
-    const scopes = Array.from(pendingMainScopes);
-    pendingMainScopes.clear();
-    // New rows are mounted below the mutation target. Re-alias the view once
-    // so selectors rooted at #main-view also reach those descendants.
+  // Becomes true once the router reports page changes (see bindSpicetify).
+  // Until then every pass re-aliases the whole main view, as it used to.
+  let routeAware = false;
+  // Past this many changed scopes one whole-view pass is cheaper than many
+  // small ones, which also caps the worst case at the old behaviour.
+  const BULK_SCOPES = 24;
+
+  // Safety net on navigation: re-alias the main view and re-tag play buttons.
+  const fullViewPass = debounce(() => {
     const mainView = $(".Root__main-view");
     if (mainView) applySpotify13Aliases(mainView);
+    tagIconPrimary(root);
+  }, 150);
+
+  const mainPass = debounce(() => {
+    const queued = Array.from(pendingMainScopes);
+    pendingMainScopes.clear();
+    // A scope inside another queued scope is covered by it. Walking each
+    // scope's ancestors keeps this linear; the old pairwise check was O(n^2)
+    // and ran for every node a scrolling virtual list added.
+    const queuedSet = new Set(queued);
+    const scopes = queued.filter((scope) => {
+      if (!scope.isConnected) return false;
+      for (let p = scope.parentElement; p; p = p.parentElement) {
+        if (queuedSet.has(p)) return false;
+      }
+      return true;
+    });
+    const wholeView = !routeAware || scopes.length > BULK_SCOPES;
+    if (wholeView) {
+      const mainView = $(".Root__main-view");
+      if (mainView) applySpotify13Aliases(mainView);
+    }
     scopes.forEach((scope) => {
-      if (!scope.isConnected) return;
+      if (!wholeView) applySpotify13Aliases(scope, true);
+      tagIconPrimary(scope);
       tagShelvesIn(scope);
       tagTrackLists(scope);
       syncOtherLikes(scope);
@@ -702,6 +803,7 @@
   function initialiseMain(rootEl) {
     const view = $(".main-view-container", rootEl) || rootEl;
     applySpotify13Aliases(view);
+    tagIconPrimary(view);
     tagShelves(view);
     tagTrackLists(view);
     syncOtherLikes(view);
@@ -732,15 +834,29 @@
     syncLibraryCollapsed();
   }
 
-  const ROOT_MARKER = "#main-view, [data-testid=\"now-playing-bar\"], #Desktop_LeftSidebar_Id, #global-nav-bar";
-  function rootWasAdded(node) {
-    return node && node.nodeType === 1 && (node.matches(ROOT_MARKER) || !!$(ROOT_MARKER, node));
-  }
+  /* Watching for replaced roots must stay cheap: this observer sees every
+     mutation in the app, including each row a scrolling list mounts. So the
+     callback only schedules a check, and the check compares the four root
+     elements with the ones seen last time. */
+  const ROOT_SELECTORS = [
+    "#main-view",
+    '[data-testid="now-playing-bar"]',
+    "#Desktop_LeftSidebar_Id",
+    "#global-nav-bar",
+  ];
+  let lastRoots = [];
+  const rootsNow = () => ROOT_SELECTORS.map((sel) => $(sel));
+
+  const recheckRoots = debounce(() => {
+    const now = rootsNow();
+    if (now.every((el, i) => el === lastRoots[i])) return;
+    lastRoots = now;
+    watchRoots();
+  }, 250);
 
   function watchRootReplacements() {
-    new MutationObserver((records) => {
-      if (records.some((record) => Array.from(record.addedNodes).some(rootWasAdded))) watchRoots();
-    }).observe(doc.body, { childList: true, subtree: true });
+    lastRoots = rootsNow();
+    new MutationObserver(recheckRoots).observe(doc.body, { childList: true, subtree: true });
   }
 
   let apiBound = false;
@@ -753,6 +869,18 @@
     if (apiBound) return;
     apiBound = true;
 
+    const history = S.Platform && S.Platform.History;
+    if (history && typeof history.listen === "function") {
+      try {
+        history.listen(() => {
+          fullViewPass();
+          setTimeout(fullViewPass, 700); // content mounts a little after the route changes
+        });
+        routeAware = true;
+        fullViewPass();
+      } catch (_) { /* keep re-aliasing the whole view on every pass */ }
+    }
+
     const resync = (event) => {
       const playing = event && event.data && typeof event.data.isPaused === "boolean"
         ? !event.data.isPaused
@@ -764,7 +892,11 @@
       syncControls(playing);
     };
     S.Player.addEventListener("onplaypause", resync);
-    S.Player.addEventListener("onprogress", paintSeek);
+    // the seek loop already repaints every SEEK_UPDATE_MS; only let a progress
+    // event through when it is the first update in that window
+    S.Player.addEventListener("onprogress", () => {
+      if (performance.now() - seek.lastPaintAt >= SEEK_UPDATE_MS) paintSeek();
+    });
     S.Player.addEventListener("songchange", () => {
       resync();
       syncNowPlayingLike();

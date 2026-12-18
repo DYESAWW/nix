@@ -25,7 +25,7 @@
 				extraEntries = ''
 					/Windows
 						protocol: efi
-						path: uuid(83028296-8054-469f-a2ab-36fa299c0c00):/EFI/Microsoft/Boot/bootmgfw.efi
+						path: uuid(621d6c61-f1cf-44e0-976e-7b381422a2ab):/EFI/Microsoft/Boot/bootmgfw.efi
 				'';
 			};
 
@@ -72,19 +72,62 @@
 	services.fstrim.enable = true;
 	zramSwap.enable = true;
 	# keeps the ntfs-3g userspace tools (ntfsfix etc.) around; the mounts below use the kernel ntfs3 driver
-	boot.supportedFilesystems = [ "ntfs" ];
+	boot.supportedFilesystems = [ "ntfs" "exfat" ];
 
-	fileSystems."/mnt/1" =
-		{ device = "/dev/disk/by-uuid/C6E62E01E62DF1FB";
+	fileSystems."/" = {
+		device = "/dev/disk/by-uuid/07c5bab4-e5e9-476d-bd8c-3955b1ba3a0b";
+		fsType = "btrfs";
+		options = [ "compress=zstd" "noatime" ];
+	};
+
+	fileSystems."/home" = {
+		device = "/dev/disk/by-uuid/07c5bab4-e5e9-476d-bd8c-3955b1ba3a0b";
+		fsType = "btrfs";
+		options = [ "subvol=home" "compress=zstd" "noatime" ];
+	};
+
+	fileSystems."/nix" = {
+		device = "/dev/disk/by-uuid/07c5bab4-e5e9-476d-bd8c-3955b1ba3a0b";
+		fsType = "btrfs";
+		options = [ "subvol=nix" "compress=zstd" "noatime" ];
+	};
+
+	fileSystems."/mnt/windows" = {
+			device = "/dev/disk/by-uuid/A2B80559B8052D7B";
 			fsType = "ntfs3";
-			options = [ "rw" "uid=1000" "gid=100" "windows_names" "nofail" ];
+			options = [
+				"rw"
+				"uid=1000"
+				"gid=100"
+				"windows_names"
+				"nofail"
+			];
 		};
 
-	fileSystems."/mnt/2" =
-		{ device = "/dev/disk/by-uuid/2A683C46683C1355";
-			fsType = "ntfs3";
-			options = [ "rw" "uid=1000" "gid=100" "windows_names" "nofail" ];
-		};
+	fileSystems."/mnt/garbage" = {
+		device = "/dev/disk/by-uuid/EB27-6C1C";
+		fsType = "exfat";
+		options = [
+			"uid=1000"
+			"gid=100"
+			"umask=022"
+			"nofail"
+			"x-systemd.automount"
+			"x-systemd.device-timeout=5s"
+		];
+	};
+
+	fileSystems."/mnt/wdc-ssd" = {
+		device = "/dev/disk/by-uuid/17d998e9-6b0a-46a2-aa18-080330e2d8f9";
+		fsType = "btrfs";
+		options = [
+			"compress=zstd"
+			"noatime"
+			"nofail"
+			"x-systemd.automount"
+			"x-systemd.device-timeout=5s"
+		];
+	};
 
 	## GRAPHICS ##
 
@@ -105,7 +148,7 @@
 		ROCR_VISIBLE_DEVICES = "0";
 	};
 
-	boot.kernelParams = [ "amdgpu.vm_update_mode=3" "usbcore.autosuspend=-1" ];
+	boot.kernelParams = [ "usbcore.autosuspend=-1" ];
 
 	systemd.tmpfiles.rules = let
 		rocmEnv = pkgs.symlinkJoin {
@@ -350,7 +393,6 @@
 	fastfetch
 	vscodium
 	killall
-	inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 	fetch
 	qbittorrent-enhanced
 	python3
@@ -382,6 +424,9 @@
 	easyeffects
 	inputs.serein.packages.${pkgs.stdenv.hostPlatform.system}.default
 	lmstudio
+	godot
+	spotifast
+	inputs.PengVIn.packages.${pkgs.stdenv.hostPlatform.system}.default
 	];
 
 	## AUDIO ##
@@ -429,11 +474,6 @@
 			capSysNice = true;
 		};
 
-		localsend = {
-			enable = true;
-			openFirewall = true;
-		};
-
 		gamemode = {
 			enable = true;
 		};
@@ -469,6 +509,7 @@
 		};
 		ssh.startAgent = true;
 	};
+  virtualisation.podman.enable = true;
 	
 	services.lact.enable = true;
 	services.syncthing = {
